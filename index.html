@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление пользователями | Database Interface</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Боковое меню -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-database"></i>
+                <h1>DB Manager</h1>
+            </div>
+            <p class="version">v1.0</p>
+        </div>
+        
+        <div class="connection-status">
+            <div class="status-indicator online"></div>
+            <div class="status-text">
+                <span class="status-title">Подключено</span>
+                <span class="status-subtitle">PostgreSQL:5432</span>
+            </div>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li class="active">
+                <a href="#">
+                    <i class="fas fa-users"></i>
+                    <span>Пользователи</span>
+                </a>
+            </li>
+            <li>
+                <a href="#">
+                    <i class="fas fa-table"></i>
+                    <span>Таблицы</span>
+                </a>
+            </li>
+            <li>
+                <a href="#">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Статистика</span>
+                </a>
+            </li>
+            <li>
+                <a href="#">
+                    <i class="fas fa-cog"></i>
+                    <span>Настройки</span>
+                </a>
+            </li>
+        </ul>
+        
+        <div class="database-info">
+            <h4>Информация о БД</h4>
+            <div class="info-item">
+                <i class="fas fa-server"></i>
+                <span>192.168.1.100</span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-database"></i>
+                <span>mydb</span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-user"></i>
+                <span>myuser</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="main-content">
+        <!-- Шапка -->
+        <header class="top-bar">
+            <div class="breadcrumb">
+                <span class="crumb">База данных</span>
+                <i class="fas fa-chevron-right"></i>
+                <span class="crumb active">Пользователи</span>
+            </div>
+            
+            <div class="user-actions">
+                <button class="btn-icon" title="Обновить" id="refresh-btn">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+                <div class="user-profile">
+                    <div class="avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span>Администратор</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Основной контент -->
+        <div class="content-area">
+            <!-- Панель управления таблицей -->
+            <div class="table-controls">
+                <h2><i class="fas fa-table"></i> Таблица пользователей</h2>
+                
+                <div class="controls-right">
+                    <div class="search-container">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-input" placeholder="Поиск пользователей...">
+                    </div>
+                    
+                    <div class="stats">
+                        <span class="stat-item">
+                            <i class="fas fa-users"></i>
+                            <span id="total-users">5</span> пользователей
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Таблица -->
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Имя</th>
+                            <th>Возраст</th>
+                            <th>Email</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table">
+                        <!-- Данные загружаются через JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Формы для работы с данными -->
+            <div class="forms-container">
+                <!-- Форма добавления -->
+                <div class="form-card">
+                    <div class="form-header">
+                        <i class="fas fa-user-plus"></i>
+                        <h3>Добавить пользователя</h3>
+                    </div>
+                    
+                    <form id="add-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="name">
+                                    <i class="fas fa-user"></i>
+                                    Имя
+                                </label>
+                                <input type="text" id="name" name="name" required placeholder="Введите имя">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="age">
+                                    <i class="fas fa-birthday-cake"></i>
+                                    Возраст
+                                </label>
+                                <input type="number" id="age" name="age" required min="1" max="120" placeholder="Возраст">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">
+                                <i class="fas fa-envelope"></i>
+                                Email
+                            </label>
+                            <input type="email" id="email" name="email" required placeholder="email@example.com">
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fas fa-plus-circle"></i>
+                            Добавить пользователя
+                        </button>
+                        
+                        <div id="add-message" class="message"></div>
+                    </form>
+                </div>
+
+                <!-- Форма редактирования -->
+                <div class="form-card">
+                    <div class="form-header">
+                        <i class="fas fa-user-edit"></i>
+                        <h3>Редактировать пользователя</h3>
+                    </div>
+                    
+                    <form id="edit-form">
+                        <div class="form-group">
+                            <label for="edit-id">
+                                <i class="fas fa-key"></i>
+                                ID пользователя
+                            </label>
+                            <input type="number" id="edit-id" name="id" required placeholder="Введите ID">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="edit-name">
+                                    <i class="fas fa-user"></i>
+                                    Имя
+                                </label>
+                                <input type="text" id="edit-name" name="name" required placeholder="Новое имя">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="edit-age">
+                                    <i class="fas fa-birthday-cake"></i>
+                                    Возраст
+                                </label>
+                                <input type="number" id="edit-age" name="age" required min="1" max="120" placeholder="Новый возраст">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="edit-email">
+                                <i class="fas fa-envelope"></i>
+                                Email
+                            </label>
+                            <input type="email" id="edit-email" name="email" required placeholder="Новый email">
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save"></i>
+                                Сохранить изменения
+                            </button>
+                            <button type="button" id="clear-form" class="btn btn-secondary">
+                                <i class="fas fa-times"></i>
+                                Очистить
+                            </button>
+                        </div>
+                        
+                        <div id="edit-message" class="message"></div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Информационная панель -->
+            <div class="info-panel">
+                <div class="info-card">
+                    <i class="fas fa-info-circle"></i>
+                    <div class="info-content">
+                        <h4>Информация о системе</h4>
+                        <p>Все операции выполняются с эмуляцией задержки для имитации работы с удалённой базой данных.</p>
+                    </div>
+                </div>
+                
+                <div class="quick-actions">
+                    <button class="btn-small" id="demo-btn">
+                        <i class="fas fa-download"></i>
+                        Загрузить демо-данные
+                    </button>
+                    <button class="btn-small btn-secondary">
+                        <i class="fas fa-question-circle"></i>
+                        Помощь
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Модальное окно удаления -->
+    <div class="modal-overlay" id="delete-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <i class="fas fa-exclamation-circle"></i>
+                <h3>Подтверждение удаления</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <p id="delete-message">Вы действительно хотите удалить этого пользователя?</p>
+                <p class="modal-subtext">Это действие нельзя отменить.</p>
+            </div>
+            
+            <div class="modal-footer">
+                <button id="confirm-delete" class="btn btn-danger">
+                    <i class="fas fa-trash"></i>
+                    Удалить
+                </button>
+                <button id="cancel-delete" class="btn btn-secondary">
+                    Отмена
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Уведомления -->
+    <div id="notification-container"></div>
+
+    <script src="main.js"></script>
+</body>
+</html>
